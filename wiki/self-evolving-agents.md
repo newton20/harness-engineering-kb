@@ -24,7 +24,7 @@ last_compiled: 2026-04-23
 
 # Self-Evolving Agents and Skillify
 
-Self-evolving agents are systems that improve their own prompts, tools, memory, and workflows based on observed performance — without a human manually patching each failure. Two distinct but converging strands appeared in April 2026: the **Autogenesis Protocol** (a formal two-layer protocol for resource lifecycle + evolution operators, arXiv:2604.15034) and Garry Tan's **skillify** operational practice (every agent failure becomes a markdown skill with tests, until failure is structurally impossible to repeat). LangChain independently demonstrated the pattern at the harness level, using trace-analysis skills to lift a GPT-5.2-Codex agent 13.7 points on TerminalBench 2.0 without changing the model. The three approaches share a foundational claim: agents should encode their lessons as first-class evolvable objects, not as prompt edits buried in model weights. [Source: raw/arxiv-org-pdf-2604-15034.md] [Source: raw/garrytan-2046876981711769720.md] [Source: raw/langchain-com-blog-improving-deep-agents-with-harness-engineering.md]
+Self-evolving agents are systems that improve their own prompts, tools, memory, and workflows based on observed performance — without a human manually patching each failure. Two distinct but converging strands appeared in April 2026: the **Autogenesis Protocol** (a formal two-layer protocol for resource lifecycle + evolution operators, arXiv:2604.15034 — see [Autogenesis: A Protocol for Self-Evolving Agents](autogenesis-agent-protocol.md) for the full architecture) and Garry Tan's **skillify** operational practice (every agent failure becomes a markdown skill with tests, until failure is structurally impossible to repeat). LangChain independently demonstrated the pattern at the harness level, using trace-analysis skills to lift a GPT-5.2-Codex agent 13.7 points on TerminalBench 2.0 without changing the model. The three approaches share a foundational claim: agents should encode their lessons as first-class evolvable objects, not as prompt edits buried in model weights. [Source: raw/arxiv-org-pdf-2604-15034.md] [Source: raw/garrytan-2046876981711769720.md] [Source: raw/langchain-com-blog-improving-deep-agents-with-harness-engineering.md]
 
 ## The Core Problem: Ad-Hoc Self-Modification
 
@@ -177,6 +177,9 @@ None of the three is strictly incompatible with the others. A production system 
 - [Claude Code Architecture](claude-code-architecture.md) — AutoDream as a primitive of self-healing memory; description-based resolver built into every skill
 - [Practical Best Practices](practical-best-practices.md) — concrete testing and verification practices
 - [What Is Harness Engineering?](what-is-harness-engineering.md) — the three-layer learning model (model / harness / context) that maps onto Autogenesis's RSPL/SEPL split
+- [Autogenesis: A Protocol for Self-Evolving Agents](autogenesis-agent-protocol.md) — full RSPL + SEPL protocol design, evaluated on GPQA/AIME/GAIA/LeetCode
+- [Managed Agents and the Meta-Harness Pattern](managed-agents-meta-harness.md) — Anthropic's interface-stable design that parallels RSPL's resource-typing move
+- [Agent Memory Benchmarks](agent-memory-benchmarks.md) — MEM1 trains an agent end-to-end with RL to rewrite its own memory every turn, the strongest evidence for memory-as-learned-policy
 
 ## Open Questions
 

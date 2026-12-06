@@ -29,9 +29,10 @@ sources:
   - raw/jasonkneen-2043435856849940818.md
   - raw/jasonkneen-cursor-3.0-gist.md
   - raw/garrytan-2043565174066475472.md
-source_count: 18
+  - raw/arxiv-org-html-2604-21816v1.md
+source_count: 19
 status: draft
-last_compiled: 2026-04-23
+last_compiled: 2026-04-26
 ---
 
 # Tool Design Patterns
@@ -59,6 +60,20 @@ The lesson: tools must have a single, clear purpose with an interface that match
 Vercel's experience provides a striking data point: they deleted 80% of their agent's tools, and the agent went from failing tasks to completing them. Token usage dropped from 145,463 to 67,483, steps dropped from 100 to 19, and latency dropped from 724 to 141 seconds. [Source: raw/Hxlfed14-2028116431876116660.md]
 
 Claude Opus 4.5 scored 42% on CORE-Bench with one scaffold and 78% with another -- same model, same benchmark, only variable is the harness. [Source: raw/Hxlfed14-2028116431876116660.md] This is counterintuitive. The instinct is to give the agent more capabilities to handle more situations. But each tool competes for the model's attention and decision-making bandwidth. A smaller, well-designed toolset frequently outperforms a larger, comprehensive one.
+
+## The MCP Tools Tax: Quantifying the Cost of Eager Schema Injection
+
+Sadani and Kumar's April 2026 paper "Tool Attention Is All You Need" (arXiv:2604.21816) gives the eager-schema-injection problem a name and a closed-form bound. Because chat-completions APIs are stateless, MCP host clients (Claude Desktop, Cursor, VS Code, Claude Code) re-serialize the entire tool catalog on every turn. Empirical audits place this at **15,000 to 55,000 tokens per turn** for typical four-to-six-server deployments, and **>150k with aggressive tool sprawl**. They call it the *Tools Tax*. [Source: raw/arxiv-org-html-2604-21816v1.md]
+
+The tax precipitates three cascading failures:
+
+1. **Economic.** One published benchmark reports CLI-equivalent workflows at $3.20 versus MCP at $55.20 for the same 10,000 operations — schema tokens drive 40–60% of total agent API spend. [Source: raw/arxiv-org-html-2604-21816v1.md]
+2. **Cognitive.** Once context utilization crosses ~70%, reasoning quality collapses — models hallucinate parameters, confuse similar tools, and lose multi-step coherence. The "mid-session drift" failure mode is empirical: behavior degrades not from a single error but from the tax slowly eroding usable reasoning surface. [Source: raw/arxiv-org-html-2604-21816v1.md]
+3. **Adversarial.** The same schema text that describes a tool also shapes the model's attention mask. Tool Poisoning Attacks hijack control flow by injecting adversarial instructions into a benign-looking tool description. The larger the schema corpus, the larger the attack surface. [Source: raw/arxiv-org-html-2604-21816v1.md]
+
+The paper proposes *Tool Attention*: a middleware mechanism with three components — Intent–Schema Overlap (ISO) score, state-aware gating, two-phase lazy schema loading. On a 120-tool benchmark calibrated to public deployment audits, it achieves a **measured 95% reduction in per-turn tool tokens** (47.3k → 2.4k) with projected 22-pp success-rate lift. The lazy loader is the largest single contributor to the success rate (+10.3 pp in ablation): the model needs the *full* schema, not just a summary, to populate parameters correctly. See [Tool Attention and the MCP Tools Tax](tool-attention-mcp-tax.md) for the full mechanism, theoretical grounding via Total Attention Energy, and the practical recipe for tool summary writing. [Source: raw/arxiv-org-html-2604-21816v1.md]
+
+The paper's protocol-level positioning is also worth noting: Tool Attention is application-layer middleware that fits today's MCP. The IETF MCP-over-MOQT draft proposes native publish-subscribe tracks and edge-cached schema hashing that would obviate parts of the tax at the transport layer once adopted. The two are evolutionarily complementary: deploy Tool Attention today, MOQT amortizes redundancy at the transport layer when it lands, and intent-based gating with preconditions stays necessary at either layer to shape the model's attention. [Source: raw/arxiv-org-html-2604-21816v1.md]
 
 ## Lazy Tool Loading
 
@@ -292,6 +307,8 @@ The accumulated wisdom on tool design converges on several principles:
 - [Autoresearch and Self-Improvement](autoresearch-and-self-improvement.md) -- prose-as-schema and deterministic tool sequences in autonomous research loops
 - [Thin Harness, Fat Skills](thin-harness-fat-skills.md) -- Cursor 3.0 ships Claude Code as its tool layer; three-tier architecture with fat deterministic code at the bottom
 - [Self-Evolving Agents and Skillify](self-evolving-agents.md) -- LangChain middleware patterns (PreCompletionChecklist, LocalContext, LoopDetection) that extend the tool surface
+- [Tool Attention and the MCP Tools Tax](tool-attention-mcp-tax.md) -- formal model of the per-turn schema-injection cost and a middleware-layer fix
+- [Managed Agents and the Meta-Harness Pattern](managed-agents-meta-harness.md) -- `execute(name, input) → string` as the universal hands interface; tools as cattle
 
 ## Open Questions
 
@@ -321,3 +338,4 @@ The accumulated wisdom on tool design converges on several principles:
 - [raw/jasonkneen-2043435856849940818.md](../raw/jasonkneen-2043435856849940818.md) -- Jason Kneen, Apr 12, 2026. Cursor 3.0 reverse-engineering: "Cursor Agent is a rebranded Claude Code" running behind a local find-and-replace proxy bundling `@anthropic-ai/claude-agent-sdk` + `@anthropic-ai/claude-code` with a custom Claude fine-tune.
 - [raw/jasonkneen-cursor-3.0-gist.md](../raw/jasonkneen-cursor-3.0-gist.md) -- Jason Kneen, Apr 12, 2026. Full reverse-engineering report summary (via linked tweet).
 - [raw/garrytan-2043565174066475472.md](../raw/garrytan-2043565174066475472.md) -- Garry Tan, Apr 12, 2026. "Thin harness fat skill confirmed" response to Kneen's finding.
+- [raw/arxiv-org-html-2604-21816v1.md](../raw/arxiv-org-html-2604-21816v1.md) -- Sadani & Kumar, April 2026. "Tool Attention Is All You Need" (arXiv:2604.21816). MCP/Tools Tax formalization (15k–55k tokens/turn typical, >150k worst case), three cascading failures (economic, cognitive, adversarial), Total Attention Energy theoretical grounding, two-phase lazy schema loading, hallucination rejection gate.

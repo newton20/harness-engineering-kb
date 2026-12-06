@@ -236,6 +236,8 @@ Full practice details in [Thin Harness, Fat Skills](thin-harness-fat-skills.md) 
 - [Multi-Agent Reliability](multi-agent-reliability.md) -- adversary-resistant evaluation and credibility scoring for multi-agent self-improvement
 - [Self-Evolving Agents and Skillify](self-evolving-agents.md) -- the cross-cutting treatment of self-evolution including Autogenesis, skillify, resolvers, and LangChain trace-analyzer
 - [Thin Harness, Fat Skills](thin-harness-fat-skills.md) -- skillify's architectural home; resolver self-healing as governance-layer self-improvement
+- [Autogenesis: A Protocol for Self-Evolving Agents](autogenesis-agent-protocol.md) -- formal protocol where the entire autoresearch loop becomes Reflect → Improve → Evaluate → Commit on RSPL resources
+- [Agent Memory Benchmarks](agent-memory-benchmarks.md) -- MEM1 trains the agent to rewrite its own memory every turn — the boundary between memory and self-improvement
 
 ## Open Questions
 

@@ -28,9 +28,12 @@ sources:
   - raw/akshay_pachaar-2043745099792953508.md
   - raw/hwchase17-2042978500567609738.md
   - raw/garrytan-2043198780800197025.md
-source_count: 17
+  - raw/RLanceMartin-2047720067107033525.md
+  - raw/mem0ai-2047700288321331551.md
+  - raw/anthropic-com-engineering-managed-agents.md
+source_count: 20
 status: draft
-last_compiled: 2026-04-23
+last_compiled: 2026-04-26
 ---
 
 # Agent Memory and Context Management
@@ -270,6 +273,32 @@ OpenClaw's memory subsystem is not a hardcoded implementation but a swappable pl
 
 OpenClaw's system prompt explicitly marks injected daily memory files -- `memory/YYYY-MM-DD.md` -- as "untrusted context" when presenting them to the model. This label sets appropriate model expectations for the quality and reliability of recalled content: daily memory files are written by the agent itself and may contain errors, outdated information, or hallucinations from prior sessions. By framing them as untrusted, the system prompt instructs the model to treat recalled memories as fallible inputs requiring corroboration rather than ground truth. This is a calibration mechanism: the model's prior sessions inform its current reasoning without overriding it. [Source: raw/code-research-openclaw-openclaw-2026-04-14.md]
 
+## Memory in Anthropic's Managed Agents: Filesystem as Memory Store
+
+Anthropic's Claude Managed Agents shipped memory as **filesystem mounts**, not as a specialized memory tool. A *memory store* is a workspace-scoped collection of text documents that outlives any single session. When attached to a session, it mounts as `/mnt/memory/<store-name>/`, and a short note about the mount is auto-injected into the system prompt so Claude knows it's there. Files can be exported via the API. [Source: raw/RLanceMartin-2047720067107033525.md]
+
+The justification is empirical: a story from David Hershey's work on Claude Plays Pokémon. He gave the agent a tool to read and write memory files. With Sonnet 3.5, the agent treated memory as a transcript, writing down what NPCs said rather than what mattered. After 14,000 steps it had 31 memory files but had only progressed to the second town. With Opus 4.6 at the same step count, the agent had organized 10 files into directories, earned three gym badges, and maintained a `learnings.md` file distilled from its own failures. [Source: raw/RLanceMartin-2047720067107033525.md]
+
+The lesson Lance Martin draws: *give Claude general tools to manage its own context and actions; intelligence scales into them*. Specialized memory tools optimize for a specific shape of access (single-hop retrieval); a filesystem lets the agent organize memory however it wants. Letta independently demonstrated that filesystem can outperform specialized memory tools on LoCoMo (74.0% vs 68.5%) — Anthropic's product is the filesystem-first claim shipped at scale. [Source: raw/RLanceMartin-2047720067107033525.md]
+
+Multi-agent memory sync is built in: when one agent edits a file, the change reflects in every other agent that has the store mounted. The platform handles concurrency to prevent overwrite conflicts. Files are interpretable and shareable — Hershey could simply download and share the agent's memory folder. [Source: raw/RLanceMartin-2047720067107033525.md]
+
+The complete Managed Agents context model: a *session log* (everything that happened, durable, queryable via `getEvents()`) plus a *memory store* (files Claude chose to persist across sessions). The session log lives outside the context window — the harness fetches and transforms slices on each turn. See [Managed Agents and the Meta-Harness Pattern](managed-agents-meta-harness.md) for the full brain/hands/session decoupling. [Source: raw/anthropic-com-engineering-managed-agents.md, raw/RLanceMartin-2047720067107033525.md]
+
+This is also a notable evolution of Harrison Chase's "your harness, your memory" critique. Anthropic's prior position (closed harness behind an API) was the worst case Chase named. With Managed Agents, the *memory layer is a filesystem the user can export* — partial concession that even a closed harness needs an open memory substrate.
+
+## ICLR 2026: Benchmarks Show Frontier Models Still Degrade
+
+By April 2026, the field had converged on the position that million-token context windows are not a substitute for memory. ICLR 2026 hosted a dedicated *MemAgents* workshop and surfaced five papers, summarized in [Agent Memory Benchmarks](agent-memory-benchmarks.md). The headline findings:
+
+- **TurboQuant** (Google + NYU): A single random rotation plus scalar quantization gets 5× KV cache compression at zero observable quality loss, six orders of magnitude faster than Product Quantization. [Source: raw/mem0ai-2047700288321331551.md]
+- **BEAM** (Alberta + UMass): Even 1M-token-window models, with or without RAG, degrade as conversations lengthen. New benchmark covers 10 abilities including Contradiction Resolution, Event Ordering, and Instruction Following over long context — the three most degraded. [Source: raw/mem0ai-2047700288321331551.md]
+- **MEM1** (SMART/NUS/MIT/Yonsei): RL-trains a 7B agent to rewrite its own memory every turn. Reaches 3.5× the accuracy of Qwen2.5-14B at 3.7× less memory on 16-objective multi-hop QA. Frames memory as a *learned behavior* trained jointly with reasoning. [Source: raw/mem0ai-2047700288321331551.md]
+- **LightMem** (Zhejiang): Token-level compression of memory operations, up to 38× token reduction and 12.4× runtime speedup with flat quality. [Source: raw/mem0ai-2047700288321331551.md]
+- **MemoryAgentBench** (UCSD): Every frontier model tested (GPT-4o, Claude-3.7-Sonnet, Gemini-2.0-Flash) degrades as incremental multi-turn interactions accumulate. No model handles all four competencies (retrieval, test-time learning, long-range understanding, selective forgetting). [Source: raw/mem0ai-2047700288321331551.md]
+
+Mem0 frames the field as three separable problems: cheaper storage of what you already have (TurboQuant, LightMem); better benchmarks for what you actually lose at scale (BEAM, MemoryAgentBench); learned compression of memory during reasoning (MEM1). All three matter for any agent running longer than a single request. [Source: raw/mem0ai-2047700288321331551.md]
+
 ## What Survives Compaction Matters
 
 When a context window fills up, something has to give. @systematicls notes that agents are "still atrocious at connecting the dots, filling in the gaps, or making assumptions" -- and that compaction decisions are where this weakness becomes critical. [Source: raw/systematicls-2028814227004395561.md] One of the most important rules to include in CLAUDE.md is a rule on how to deal with grabbing context after compaction: re-reading the task plan and re-reading the relevant files before continuing. [Source: raw/systematicls-2028814227004395561.md]
@@ -290,6 +319,10 @@ If the harness summarizes away a critical constraint ("the client requires Pytho
 - [Tool Design Patterns](tool-design-patterns.md) -- OpenCode fuzzy edit cascade and OpenHands security-risk-as-parameter
 - [Thin Harness, Fat Skills](thin-harness-fat-skills.md) -- the Chase-Tan memory-ownership debate: closed-harness lock-in vs. "memory is markdown, brain is a git repo"
 - [Self-Evolving Agents and Skillify](self-evolving-agents.md) -- memory as a first-class evolvable resource (Autogenesis RSPL); resolvers and skillify as self-healing memory patterns
+- [Managed Agents and the Meta-Harness Pattern](managed-agents-meta-harness.md) -- Anthropic's brain/hands/session decoupling and filesystem-as-memory store
+- [Agent Memory Benchmarks](agent-memory-benchmarks.md) -- ICLR 2026 papers: TurboQuant, BEAM, MEM1, LightMem, MemoryAgentBench
+- [Autogenesis: A Protocol for Self-Evolving Agents](autogenesis-agent-protocol.md) -- memory as a typed, versioned RSPL resource
+- [Tool Attention and the MCP Tools Tax](tool-attention-mcp-tax.md) -- the 70%-context-utilization reasoning cliff that motivates aggressive memory management
 
 ## Open Questions
 
@@ -316,3 +349,6 @@ If the harness summarizes away a critical constraint ("the client requires Pytho
 - [raw/akshay_pachaar-2043745099792953508.md](../raw/akshay_pachaar-2043745099792953508.md) -- Akshay Pachaar, Apr 13, 2026. "Build Agents that never forget" -- seven failure modes without real memory, cognitive-science frame (sensory/working/long-term, episodic/semantic/procedural), four-layer evolution (none → list → markdown → vectors), introduction of Cognee's three-store architecture (relational + vector + graph), `memify()` RL-inspired graph optimization, 14 search modes.
 - [raw/hwchase17-2042978500567609738.md](../raw/hwchase17-2042978500567609738.md) -- Harrison Chase, Apr 11, 2026. "Your harness, your memory" -- three degrees of memory lock-in (stateful API, closed harness, whole-harness-behind-API), Anthropic's Claude Managed Agents as worst case.
 - [raw/garrytan-2043198780800197025.md](../raw/garrytan-2043198780800197025.md) -- Garry Tan, Apr 11, 2026. "If your memory dies when your harness dies, you built the harness too thick. Memory is markdown. Brain is a git repo."
+- [raw/RLanceMartin-2047720067107033525.md](../raw/RLanceMartin-2047720067107033525.md) -- Lance Martin, Apr 24, 2026. "Memory in Claude Managed Agents" — filesystem-as-memory, /mnt/memory mount, multi-agent sync, Claude Plays Pokémon scaling story (Sonnet 3.5 vs Opus 4.6).
+- [raw/mem0ai-2047700288321331551.md](../raw/mem0ai-2047700288321331551.md) -- mem0, Apr 24, 2026. "ICLR 2026 Highlights: AI Agent Memory" — five-paper survey (TurboQuant, BEAM, MEM1, LightMem, MemoryAgentBench) and the three-problem framing.
+- [raw/anthropic-com-engineering-managed-agents.md](../raw/anthropic-com-engineering-managed-agents.md) -- Anthropic Engineering, Apr 8, 2026. "Scaling Managed Agents: Decoupling the brain from the hands" — session as durable event log outside the context window, getEvents() interface for slicing context.

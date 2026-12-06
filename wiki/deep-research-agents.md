@@ -121,6 +121,9 @@ Running deep research agents in production introduces challenges distinct from s
 - [Tool Design Patterns](tool-design-patterns.md) — Tool description lessons and catalog design
 - [Autoresearch and Self-Improvement](autoresearch-and-self-improvement.md) — Self-improvement loops and agent-driven optimization
 - [Practical Best Practices](practical-best-practices.md) — Effort scaling and production evaluation
+- [Managed Agents and the Meta-Harness Pattern](managed-agents-meta-harness.md) — many-brains-many-hands as a scaling axis for orchestrator-worker research
+- [Tool Attention and the MCP Tools Tax](tool-attention-mcp-tax.md) — the 70%-context-utilization reasoning cliff that bounds long deep-research sessions
+- [Agent Memory Benchmarks](agent-memory-benchmarks.md) — BEAM and MemoryAgentBench show retrieval-augmented LLMs still degrade as research-style dialogues lengthen
 
 ## Open Questions
 

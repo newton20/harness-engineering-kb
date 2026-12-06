@@ -20,9 +20,10 @@ sources:
   - raw/code-research-anomalyco-opencode-2026-04-15.md
   - raw/langchain-com-blog-improving-deep-agents-with-harness-engineering.md
   - raw/walden_yan-2047054401341370639.md
-source_count: 11
+  - raw/anthropic-com-engineering-managed-agents.md
+source_count: 12
 status: draft
-last_compiled: 2026-04-23
+last_compiled: 2026-04-26
 ---
 
 Complex software projects cannot be completed within a single context window. Building agents that work effectively across multiple context windows -- spanning hours or days of autonomous operation -- requires deliberate harness design that solves for state handoff, incremental progress, and quality evaluation. Anthropic published two major research posts on this problem (November 2025 and March 2026), each introducing distinct architectural patterns, while the open-source community has developed complementary approaches to persistent learning across agent runs.
@@ -225,6 +226,16 @@ LangChain's February 2026 deepagents-cli experiment on TerminalBench 2.0 produce
 
 The middleware contribution is orthogonal to Anthropic's Initializer+Coder pattern. Anthropic solves *inter-session* continuity through file-based handoff. LangChain's middleware solves *intra-session* focus loss — an agent that has drifted, looped, or declared false completion inside a single long-running session. Production long-running agents typically need both.
 
+## Solution 9: Brain/Hands/Session Decoupling (Anthropic Managed Agents, April 2026)
+
+Anthropic's Managed Agents formalized a long-running-agent pattern that addresses one specific failure mode: **what happens when the harness itself crashes mid-task?** Their answer: make the harness stateless. The session log lives outside the harness in a durable event store; the harness writes to it via `emitEvent(id, event)` and reads via `getEvents()`. When a harness crashes, a new one wakes up via `wake(sessionId)`, fetches the event log, and resumes from the last event. Nothing in the harness needs to survive a crash. [Source: raw/anthropic-com-engineering-managed-agents.md]
+
+The same decoupling applies to sandboxes (the "hands"). Containers became cattle: if one dies, the harness catches it as a tool-call error and passes it back to Claude, who can retry. New containers spawn from a standard recipe via `provision({resources})`. The team's pets-vs-cattle insight: when session/harness/sandbox lived together in one container, every container failure lost the session. After decoupling, each layer fails independently.
+
+The performance payoff is concrete: containers are now provisioned by the brain via tool call only when needed. Sessions that don't need a sandbox immediately don't wait for one. **p50 TTFT dropped roughly 60%; p95 dropped over 90%.** [Source: raw/anthropic-com-engineering-managed-agents.md]
+
+This is also a new answer to the autocontext problem above: instead of training the agent to write better progress files, the platform makes the entire event stream durably queryable. The agent can rewind to any moment, re-read the lead-up to a specific decision, or selectively load slices. See [Managed Agents and the Meta-Harness Pattern](managed-agents-meta-harness.md) for the complete brain/hands/session architecture, the security boundary (auth never reaches the sandbox), and the filesystem-as-memory pattern that ships alongside it. [Source: raw/anthropic-com-engineering-managed-agents.md]
+
 ## Map-Reduce-and-Manage: Multi-PR Delegation at Cognition
 
 Walden Yan's April 2026 retrospective reports that Devin now supports multi-PR delegation — a manager Devin breaks a larger task into pieces, spawns child Devins, and coordinates progress through an internal MCP. This extends long-running harnesses from single-session work spanning hours to multi-session work spanning weeks (a feature migration across a dozen services, a product feature that spans 10 PRs). [Source: raw/walden_yan-2047054401341370639.md]
@@ -257,6 +268,8 @@ Cognition's explicit rejection of unstructured swarms: "**Unstructured-swarm app
 - [Multi-Agent Reliability](multi-agent-reliability.md) -- credibility scoring and adversary-resistant coordination for multi-agent systems
 - [Thin Harness, Fat Skills](thin-harness-fat-skills.md) -- resolvers and skillify as continuity patterns across sessions; the 10-step skill checklist as durable documentation
 - [Self-Evolving Agents and Skillify](self-evolving-agents.md) -- trace-analyzer skills and Autogenesis-style version lineage as continuity substrates
+- [Managed Agents and the Meta-Harness Pattern](managed-agents-meta-harness.md) -- Anthropic's session-as-event-log + stateless-harness design, with the 60% TTFT win
+- [Agent Memory Benchmarks](agent-memory-benchmarks.md) -- ICLR 2026 benchmarks proving million-token windows alone don't sustain long-horizon memory
 
 ## Open Questions
 
@@ -274,6 +287,7 @@ Cognition's explicit rejection of unstructured swarms: "**Unstructured-swarm app
 - [raw/code-research-karpathy-autoresearch-2026-04-15.md](../raw/code-research-karpathy-autoresearch-2026-04-15.md) -- Code research, Apr 2026. "NEVER STOP" directive with human interruption as only termination, git-as-state-machine for interrupt-safe progress.
 - [raw/code-research-all-hands-ai-openhands-2026-04-15.md](../raw/code-research-all-hands-ai-openhands-2026-04-15.md) -- Code research, Apr 2026. Event-driven callback loop, pending action gate, 5 termination conditions, pickle-base64 session state, file-backed event store, V0 deprecation.
 - [raw/code-research-anomalyco-opencode-2026-04-15.md](../raw/code-research-anomalyco-opencode-2026-04-15.md) -- Code research, Apr 2026. while(true) with 5 termination paths, max-steps via synthetic assistant prefill, compaction-as-named-agent, SQLite/git-backed session persistence, DB as single source of truth.
+- [raw/anthropic-com-engineering-managed-agents.md](../raw/anthropic-com-engineering-managed-agents.md) -- Anthropic Engineering, April 8, 2026. Brain/hands/session decoupling, stateless harness, durable event log, p50 TTFT −60% / p95 −90%.
 - [raw/code-research-openclaw-openclaw-2026-04-15.md](../raw/code-research-openclaw-openclaw-2026-04-15.md) -- Code research, Apr 2026 (re-run). Compaction as distributed transaction with 7-step protocol and 25 checkpoints, identifier preservation in summarization, post-compaction AGENTS.md re-injection with date resolution.
 - [raw/langchain-com-blog-improving-deep-agents-with-harness-engineering.md](../raw/langchain-com-blog-improving-deep-agents-with-harness-engineering.md) -- Vivek Trivedy, LangChain, Feb 2026. deepagents-cli 52.8% → 66.5% on TerminalBench 2.0 via PreCompletionChecklistMiddleware (Ralph Wiggum loop), LocalContextMiddleware, LoopDetectionMiddleware, time budgeting, xhigh-high-xhigh reasoning sandwich.
 - [raw/walden_yan-2047054401341370639.md](../raw/walden_yan-2047054401341370639.md) -- Walden Yan (Cognition), Apr 22, 2026. Map-reduce-and-manage for multi-PR delegation; failure modes of over-prescriptive managers and assumed state-sharing; rejection of unstructured swarms.

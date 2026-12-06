@@ -168,10 +168,18 @@ Auto mode is designed for users who would otherwise run `--dangerously-skip-perm
 
 The honest trade-off: whether 17% FNR is acceptable depends on what you are comparing against. If you are manually approving every action carefully, auto mode is arguably a regression -- you are trading your own judgment for a classifier that will sometimes make a mistake. If you are skipping permissions entirely, it is a major safety upgrade. [Source: raw/anthropic-com-engineering-claude-code-auto-mode.md]
 
+## Tokens Never Reach the Sandbox: Anthropic's Structural Auth Boundary
+
+Anthropic's April 2026 Managed Agents post articulated a security principle that complements auto mode: in the original coupled-container design, Claude-generated code ran in the same container as credentials. A prompt injection only had to convince Claude to read its own environment to steal tokens. The structural fix: **make sure tokens are never reachable from the sandbox where Claude's generated code runs.** For Git, the harness uses each repo's access token only during sandbox initialization to clone the repo and wire it into the local git remote — push and pull then work without the agent ever handling the token. For custom MCP tools, OAuth tokens live in a vault outside the sandbox, and Claude calls a dedicated proxy that fetches credentials from the vault. The harness is never made aware of credentials. [Source: raw/anthropic-com-engineering-managed-agents.md]
+
+This is a defense-in-depth move that pairs naturally with auto mode's classifier: the classifier prevents Claude from issuing dangerous commands; the structural boundary prevents a successful prompt injection from harvesting credentials even if Claude is convinced to leak its environment. See [Managed Agents and the Meta-Harness Pattern](managed-agents-meta-harness.md) for the full brain/hands/session decoupling that this auth boundary depends on.
+
 ## Related
 
 - [Claude Code Architecture](claude-code-architecture.md) -- the permission pipeline and tool system that auto mode builds on
 - [What Is Harness Engineering?](what-is-harness-engineering.md) -- auto mode as an example of harness-level safety design
+- [Managed Agents and the Meta-Harness Pattern](managed-agents-meta-harness.md) -- structural credential boundary; tokens never reach the sandbox
+- [Tool Attention and the MCP Tools Tax](tool-attention-mcp-tax.md) -- gating tool descriptions defends against tool poisoning attacks (TPA) at the same time it cuts tokens
 
 Simon Willison's "Designing agentic loops" (Sep 2025) independently developed a threat taxonomy for unattended agent execution ("YOLO mode") six months before Claude Code's auto mode shipped. His three risk categories -- bad shell commands, exfiltration attacks, and proxy attacks -- map closely to Claude Code's threat model: bad commands correspond to overeager behavior and honest mistakes, exfiltration attacks correspond to prompt injection that leaks data, and proxy attacks correspond to prompt injection that redirects the agent's actions. The alignment is notable because Willison's framing came from practical experience with open-source agents, while Anthropic's came from internal incident logs and red-teaming, yet both converged on the same core risks. [Source: raw/simonwillison-net-2025-sep-30-designing-agentic-loops.md]
 

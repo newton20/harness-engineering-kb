@@ -301,6 +301,9 @@ LangChain's framing: **"The purpose of the harness engineer is to prepare and de
 - [Multi-Agent Reliability](multi-agent-reliability.md) -- source reliability via credibility scoring and adversary-resistant multi-agent coordination
 - [Thin Harness, Fat Skills](thin-harness-fat-skills.md) -- the architectural home of skillify and the resolver pattern
 - [Self-Evolving Agents and Skillify](self-evolving-agents.md) -- skillify as a lightweight instantiation of the Autogenesis protocol; LangChain trace-analyzer skill as harness-level self-improvement
+- [Tool Attention and the MCP Tools Tax](tool-attention-mcp-tax.md) — practical recipe for tool summary writing, threshold calibration, and the 70%-context-utilization reasoning cliff
+- [Managed Agents and the Meta-Harness Pattern](managed-agents-meta-harness.md) — `getEvents()` slicing as a context-engineering primitive; filesystem-as-memory pattern
+- [Agent Memory Benchmarks](agent-memory-benchmarks.md) — quantitative evidence that long-context windows don't replace memory engineering
 
 ## Open Questions
 

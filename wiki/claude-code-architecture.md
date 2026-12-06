@@ -273,6 +273,17 @@ Claude Code has four extension mechanisms, none requiring source code modificati
 
 All four follow the same principle: composition over modification. Extend by adding, not changing. [Source: raw/rohit4verse-2041548810804211936.md]
 
+Akshay Pachaar's synthesis adds an important practical refinement: **the four extension mechanisms are ordered by context cost** — hooks (zero), skills (low), plugins (medium), MCP (high). Each answers a different integration problem, and the choice should default to the cheapest mechanism that works. Hooks fire deterministically at lifecycle events without consuming context tokens; skills are markdown files that load on demand; plugins compose skills+hooks+config; MCP carries the full Tools Tax (see [Tool Attention and the MCP Tools Tax](tool-attention-mcp-tax.md)). [Source: raw/akshay_pachaar-2045404494641733962.md]
+
+## Subagents and Trust Boundaries
+
+Two additional findings from the UCL/MBZUAI paper, surfaced in Akshay's synthesis:
+
+- **Subagents return only summary text to the parent.** Their full transcripts live in *sidechain files*, not the parent's context. Even with this discipline, **agent teams cost roughly 7× the tokens of a standard session** — the price of parallelism is real, not just theoretical. This is why thin-harness-fat-skills argues against multi-agent setups except when the workload genuinely fans out. [Source: raw/akshay_pachaar-2045404494641733962.md]
+- **Resume does not restore session-scoped permissions.** Trust is re-established every session. The friction is the point: a long-lived agent that retains every approval forever creates an attack surface where one historical "yes" authorizes future actions the user no longer wants. By forcing re-establishment, the harness makes trust a per-session decision. [Source: raw/akshay_pachaar-2045404494641733962.md]
+
+These two designs together encode a specific bet about cost and safety: tokens are cheap relative to lost trust, and trust must be paid for repeatedly rather than amortized.
+
 ## Open Source SDK Derivatives
 
 The source code leak enabled derivative projects. Idoubi (@idoubicc) built **open-agent-sdk** by extracting all logic from the Claude Code sourcemap, creating an open-source replacement for claude-agent-sdk. The motivation: claude-agent-sdk depends on Claude Code (a black box), requires creating Claude Code processes (high overhead for cloud-scale use), and cannot be customized. Open-agent-sdk provides function-level calls without CLI process overhead, fully open source with MIT license. [Source: raw/idoubicc-2039006326882546141.md]
@@ -297,6 +308,8 @@ Several principles emerge from Claude Code's architecture:
 - [Practical Best Practices](practical-best-practices.md) -- actionable practices derived from Claude Code's design patterns
 - [Tool Design Patterns](tool-design-patterns.md) -- Claude Code's ~18 primitive tools, action space design, and the thin-harness-fat-skills philosophy
 - [Thin Harness, Fat Skills](thin-harness-fat-skills.md) -- the architecture thesis that the UCL/MBZUAI 1.6%/98.4% finding validates; also the Cursor 3.0 reverse-engineering finding that Cursor Agent is a rebranded Claude Code
+- [Managed Agents and the Meta-Harness Pattern](managed-agents-meta-harness.md) -- Anthropic's session/harness/sandbox decoupling; Claude Code is one harness that can run on the meta-harness
+- [Tool Attention and the MCP Tools Tax](tool-attention-mcp-tax.md) -- why MCP is the most expensive of the four extension mechanisms
 - [Self-Evolving Agents and Skillify](self-evolving-agents.md) -- AutoDream memory consolidation as a primitive of self-healing memory; description-field resolver built into every skill
 
 ## Open Questions

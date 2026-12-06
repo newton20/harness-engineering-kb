@@ -224,6 +224,8 @@ The defense-in-depth approach reflects a fundamental reality: multi-agent system
 - [Thin Harness, Fat Skills](thin-harness-fat-skills.md) — Cognition's Devin Review as an example of the generator-verifier pattern
 - [Self-Evolving Agents and Skillify](self-evolving-agents.md) — LangChain's trace-analyzer skill as a harness-level analog of Devin Review
 - [Long-Running Agent Harnesses](long-running-agent-harnesses.md) — Map-reduce-and-manage as the practical shape for multi-session delegation
+- [Managed Agents and the Meta-Harness Pattern](managed-agents-meta-harness.md) — many-brains-many-hands as an architectural enabler for stronger reviewer/generator separation
+- [Tool Attention and the MCP Tools Tax](tool-attention-mcp-tax.md) — Tool Poisoning Attacks as an adversarial vector that ISO-based gating partially defends against
 
 ## Open Questions
 

@@ -29,7 +29,12 @@
     "status": "fetched",
     "file": "raw/servasyy_ai-2042951017462169812.md",
     "type": "x_article",
-    "fetched_at": "2026-04-13T08:09:40.966Z"
+    "source_method": "x_api_v2_article_plain_text",
+    "links_found": [
+      "https://x.com/i/article/2042947329410633731"
+    ],
+    "fetched_at": "2026-12-02T05:14:36.600Z",
+    "replies_fetched": 2
   },
   "https://x.com/0xblacklight/status/2036534699582255329?s=20": {
     "status": "fetched",
@@ -73,7 +78,12 @@
     "status": "fetched",
     "file": "raw/YukerX-2038959908968919297.md",
     "type": "x_article",
-    "fetched_at": "2026-04-13T08:13:08.110Z"
+    "source_method": "x_api_v2_article_plain_text",
+    "links_found": [
+      "https://x.com/i/article/2038942033629564928"
+    ],
+    "fetched_at": "2026-12-02T05:14:40.981Z",
+    "replies_fetched": 83
   },
   "https://www.anthropic.com/engineering/harness-design-long-running-apps": {
     "status": "fetched",
@@ -183,7 +193,7 @@
     "status": "fetched",
     "file": "raw/tianpan-co-zh-blog-2026-04-12-deep-research-agents-orchestrating-multi-.md",
     "type": "article",
-    "fetched_at": "2026-04-14T02:56:22.235Z"
+    "fetched_at": "2026-12-02T05:19:19.168Z"
   },
   "https://www.anthropic.com/engineering/multi-agent-research-system": {
     "status": "fetched",
@@ -201,7 +211,7 @@
     "status": "fetched",
     "file": "raw/arxiv-org-html-2512-20491v1.md",
     "type": "paper",
-    "fetched_at": "2026-04-14T02:56:27.762Z"
+    "fetched_at": "2026-12-02T05:15:24.601Z"
   },
   "https://arxiv.org/html/2501.09136v4": {
     "status": "fetched",
@@ -337,5 +347,31 @@
     "type": "paper",
     "fetch_method": "pdftotext",
     "fetched_at": "2026-04-23T17:39:11.515Z"
+  },
+  "https://www.anthropic.com/engineering/managed-agents": {
+    "status": "fetched",
+    "file": "raw/anthropic-com-engineering-managed-agents.md",
+    "type": "article",
+    "fetched_at": "2026-04-26T21:08:01.018Z"
+  },
+  "https://arxiv.org/html/2604.21816v1": {
+    "status": "fetched",
+    "file": "raw/arxiv-org-html-2604-21816v1.md",
+    "type": "paper",
+    "fetched_at": "2026-04-26T21:09:02.693Z"
+  },
+  "https://x.com/RLanceMartin/status/2047720067107033525?s=20": {
+    "status": "fetched",
+    "file": "raw/RLanceMartin-2047720067107033525.md",
+    "type": "x_article",
+    "source_method": "x_api_v2_article_plain_text",
+    "fetched_at": "2026-04-26T21:12:51.577Z"
+  },
+  "https://x.com/mem0ai/status/2047700288321331551?s=20": {
+    "status": "fetched",
+    "file": "raw/mem0ai-2047700288321331551.md",
+    "type": "x_article",
+    "source_method": "x_api_v2_article_plain_text",
+    "fetched_at": "2026-04-26T21:12:52.257Z"
   }
 }

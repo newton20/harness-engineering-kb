@@ -4,8 +4,12 @@ source: https://arxiv.org/pdf/2604.15034
 date: 2026-04-23
 fetched: 2026-04-23
 type: paper
-status: raw
+status: compiled
 fetch_method: pdftotext
+compiled_to:
+  - wiki/autogenesis-agent-protocol.md
+  - wiki/self-evolving-agents.md
+compiled_date: 2026-04-26
 ---
 
 # Autogenesis: A Self-Evolving Agent Protocol

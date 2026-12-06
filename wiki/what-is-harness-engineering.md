@@ -20,9 +20,10 @@ sources:
   - raw/akshay_pachaar-2045404494641733962.md
   - raw/langchain-com-blog-improving-deep-agents-with-harness-engineering.md
   - raw/arxiv-org-html-2604-14228.md
-source_count: 12
+  - raw/anthropic-com-engineering-managed-agents.md
+source_count: 13
 status: draft
-last_compiled: 2026-04-23
+last_compiled: 2026-04-26
 ---
 
 Harness engineering is the discipline of configuring, extending, and structuring the integration points of an existing AI agent to maximize its effectiveness for a particular task or team. The term was coined by @dexhorthy in a November 4, 2025 thread on X, where he observed that the people getting dramatically better outcomes from coding agents were not using better models -- they were engineering the wrapper around the model more effectively. [Source: raw/Hxlfed14-2028116431876116660.md] The concept has since been validated by benchmark evidence, independent practitioners, and both Anthropic and OpenAI, establishing it as one of the central organizing ideas in AI agent development.
@@ -134,6 +135,16 @@ The five core agentic design patterns -- **ReAct** (reason-then-act loops), **Re
 
 The critical principle: **"Start with the problem, not the pattern."** Pattern selection should be treated as a production architecture decision, not a theoretical exercise. A simple ReAct loop may outperform a complex multi-agent system if the task does not justify the coordination overhead. The harness engineer's job is to match the minimal pattern to the task's actual requirements. [Source: raw/machinelearningmastery-com-the-roadmap-to-mastering-agentic-ai-design-patterns.md] See [Agentic Design Patterns](agentic-design-patterns.md) for a full treatment of each pattern and its tradeoffs.
 
+## The Meta-Harness: Stable Interfaces Around Volatile Implementations
+
+In April 2026, Anthropic introduced a new design pattern with Managed Agents: the **meta-harness**. The premise: harnesses encode assumptions about what the model can't do on its own, and those assumptions go stale as models improve. Anthropic gave a concrete example — Claude Sonnet 4.5 used to wrap up tasks prematurely as it sensed its context limit ("context anxiety"), so the harness added context resets. When the same harness ran on Opus 4.5, the behavior was gone. The resets had become dead weight. [Source: raw/anthropic-com-engineering-managed-agents.md]
+
+A meta-harness is unopinionated about the specific harness it carries; it is opinionated about the **interfaces** around the model — that Claude needs the ability to manipulate state (the *session*) and perform computation (the *sandbox*), and to scale to many brains and many hands. Managed Agents virtualizes the components: the *session* (append-only event log), the *harness* (the loop calling Claude and routing tool calls), and the *sandbox* (the execution environment). Each is an interface; each implementation can be swapped without disturbing the others. [Source: raw/anthropic-com-engineering-managed-agents.md]
+
+The architectural analogy is to operating systems: the `read()` syscall is agnostic about whether it's accessing a 1970s disk pack or a modern SSD. The abstraction outlasts the hardware. Anthropic's bet is that the same is true for agent harnesses — the implementation is volatile, but a small set of well-chosen interfaces (durable session log, stateless harness, swappable sandbox) can be stable. See [Managed Agents and the Meta-Harness Pattern](managed-agents-meta-harness.md) for the full architecture, including the security boundary (auth never reaches the sandbox) and the empirical TTFT win (p50 −60%, p95 −90%). [Source: raw/anthropic-com-engineering-managed-agents.md]
+
+This is also the latest move in the harness-thickness debate. Tan's "thin harness, fat skills" argues for a thin harness over markdown skills owned by the user; Anthropic argues that *the harness itself* should be thin in a different sense — thin around stable interfaces. Both positions agree that harnesses encode stale assumptions; they disagree on who owns the resulting infrastructure. The Chase-Tan-Anthropic three-way debate is now a debate about which layer should be most stable.
+
 ## Industry Convergence and Disagreement
 
 Near-consensus across teams: the single flat while(tool_call) loop wins over complex orchestration; file system as extended memory; errors preserved not cleaned; fake planning tools (TodoWrite, todo.md) for coherence; primitives (bash, grep, filesystem) over custom integrations. [Source: raw/Hxlfed14-2028116431876116660.md]
@@ -158,6 +169,10 @@ Dex Horthy (creator of "12 Factor Agents") puts the threshold at 40% of the mode
 - [Agentic Design Patterns](agentic-design-patterns.md) -- ReAct, Reflection, Planning, Tool Use, Multi-Agent as the five core patterns forming the architectural vocabulary of harness engineering
 - [Deep Research Agents](deep-research-agents.md) -- orchestrator-worker architectures, convergence detection, and economics of extended agent sessions
 - [Multi-Agent Reliability](multi-agent-reliability.md) -- adversary-resistant multi-agent coordination via credibility scoring
+- [Managed Agents and the Meta-Harness Pattern](managed-agents-meta-harness.md) -- Anthropic's brain/hands/session decoupling and the meta-harness concept
+- [Tool Attention and the MCP Tools Tax](tool-attention-mcp-tax.md) -- the per-turn cost of eager schema injection that makes tool layer design a binding constraint
+- [Autogenesis: A Protocol for Self-Evolving Agents](autogenesis-agent-protocol.md) -- formal protocol for treating prompts/agents/tools/env/memory as versioned RSPL resources
+- [Agent Memory Benchmarks](agent-memory-benchmarks.md) -- ICLR 2026 evidence that million-token windows are not a substitute for memory
 
 ## Open Questions
 
@@ -180,3 +195,4 @@ Dex Horthy (creator of "12 Factor Agents") puts the threshold at 40% of the mode
 - [raw/langchain-com-blog-improving-deep-agents-with-harness-engineering.md](../raw/langchain-com-blog-improving-deep-agents-with-harness-engineering.md) -- Vivek Trivedy, LangChain, Feb 2026. deepagents-cli from 52.8% to 66.5% on TerminalBench 2.0 via harness-only tuning.
 - [raw/hwchase17-2042978500567609738.md](../raw/hwchase17-2042978500567609738.md) -- Harrison Chase, Apr 2026. "Your harness, your memory" -- the memory-ownership argument that anchors the Chase-Tan debate.
 - [raw/arxiv-org-html-2604-14228.md](../raw/arxiv-org-html-2604-14228.md) -- Liu et al. (VILA Lab, MBZUAI & UCL), Apr 2026. "Dive into Claude Code: The Design Space of Today's and Future AI Agent Systems" -- source-level analysis, 5 human values, 13 design principles, 7-component structure, 5-layer subsystem architecture.
+- [raw/anthropic-com-engineering-managed-agents.md](../raw/anthropic-com-engineering-managed-agents.md) -- Lance Martin, Gabe Cemaj, Michael Cohen (Anthropic), Apr 8, 2026. "Scaling Managed Agents: Decoupling the brain from the hands" -- introduces the meta-harness pattern and the `getEvents()` interface for context outside the window.

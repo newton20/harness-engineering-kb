@@ -25,9 +25,10 @@ sources:
   - raw/jasonkneen-cursor-3.0-gist.md
   - raw/akshay_pachaar-2045404494641733962.md
   - raw/arxiv-org-html-2604-14228.md
-source_count: 13
+  - raw/anthropic-com-engineering-managed-agents.md
+source_count: 14
 status: draft
-last_compiled: 2026-04-23
+last_compiled: 2026-04-26
 ---
 
 # Thin Harness, Fat Skills
@@ -177,6 +178,17 @@ The Kneen finding simultaneously validates both sides of the Chase-Tan debate:
 - **Tan's thesis at scale:** Cursor proved a thin-harness strategy works economically — build on top of someone else's harness, differentiate above.
 - **Chase's warning made concrete:** Cursor now depends on Anthropic's harness, SDK, and memory model for its core product. The thinnest harness outsources the most. [Source: raw/jasonkneen-cursor-3.0-gist.md]
 
+## Anthropic's Position: Thin Around Stable Interfaces
+
+In April 2026, Anthropic shipped Managed Agents and articulated a different "thin harness" — thin around *stable interfaces*, not over markdown skills. The Anthropic team explicitly noted: "Harnesses encode assumptions that go stale as models improve." Sonnet 4.5 had context-anxiety; the harness added context resets. Opus 4.5 didn't have the problem; the resets became dead weight. The structural fix was to virtualize the agent's components — *session* (event log), *harness* (the loop), *sandbox* (execution) — and let any specific implementation be swapped without disturbing the others. [Source: raw/anthropic-com-engineering-managed-agents.md]
+
+This puts Anthropic adjacent to but distinct from Tan: both agree harnesses encode stale assumptions, both want the harness to be a thin conductor. They disagree on **what should be stable**:
+
+- **Tan:** the *substrate* (markdown skills, brain-as-git-repo) is stable; the harness reads it. User owns substrate.
+- **Anthropic:** the *interfaces* (`getEvents()`, `execute(name, input)`, `wake(sessionId)`) are stable; the implementation is volatile. Anthropic owns implementation but exports the interface contract.
+
+Chase's lock-in concern still applies to the Anthropic version — the interfaces are stable, but if you want to leave, you have to rebuild the interface layer yourself. The memory store's filesystem-mount design (see [Managed Agents and the Meta-Harness Pattern](managed-agents-meta-harness.md)) is the partial concession: the *memory* is in plain files Claude exports. The *session log* is durable, but the export format isn't documented.
+
 ## Why the Thin Harness Is Skeptical of Frameworks
 
 Tan's April 22 article takes direct aim at LangChain's $160M/3-year ecosystem: "LangChain gives you testing tools. It never tells you what to test, in what order, or when you're done. There's no opinionated workflow that says, in order: this failure happened → now write a skill → now write the deterministic code → now write unit tests → now write LLM evals → now add a resolver trigger..." [Source: raw/garrytan-2046876981711769720.md]
@@ -205,6 +217,9 @@ Tan's final framing reinterprets the entire architecture as organizational desig
 - [Long-Running Agent Harnesses](long-running-agent-harnesses.md) — resolvers and skillify as patterns for multi-session continuity
 - [Practical Best Practices](practical-best-practices.md) — concrete operational practices that flow from the three-tier architecture
 - [Autoresearch and Self-Improvement](autoresearch-and-self-improvement.md) — self-healing resolvers as a continuous-improvement loop
+- [Managed Agents and the Meta-Harness Pattern](managed-agents-meta-harness.md) — Anthropic's "thin around interfaces" position
+- [Autogenesis: A Protocol for Self-Evolving Agents](autogenesis-agent-protocol.md) — formal version of the same idea: typed, versioned resources accessed through stable operators
+- [Tool Attention and the MCP Tools Tax](tool-attention-mcp-tax.md) — quantitative argument for why fat tool layers cripple agents at scale
 
 ## Open Questions
 
@@ -228,3 +243,4 @@ Tan's final framing reinterprets the entire architecture as organizational desig
 - [raw/jasonkneen-cursor-3.0-gist.md](../raw/jasonkneen-cursor-3.0-gist.md) — Jason Kneen, April 12, 2026. Full reverse-engineering report summary.
 - [raw/akshay_pachaar-2045404494641733962.md](../raw/akshay_pachaar-2045404494641733962.md) — Akshay Pachaar, April 18, 2026. Summary of UCL/MBZUAI Claude Code dissection — the 1.6%/98.4% finding.
 - [raw/arxiv-org-html-2604-14228.md](../raw/arxiv-org-html-2604-14228.md) — Liu et al. (VILA Lab, MBZUAI & UCL), April 2026. "Dive into Claude Code" — the paper behind the 1.6%/98.4% claim.
+- [raw/anthropic-com-engineering-managed-agents.md](../raw/anthropic-com-engineering-managed-agents.md) — Anthropic Engineering, April 8, 2026. "Scaling Managed Agents: Decoupling the brain from the hands" — the meta-harness as Anthropic's parallel "thin around interfaces" thesis.

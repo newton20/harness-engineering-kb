@@ -28,10 +28,10 @@ const MANIFEST_PATH = path.join(__dirname, '..', 'ingest_manifest.json');
 // ── Frontmatter Parser ──────────────────────────────────────
 
 function parseFrontmatter(content) {
-  const match = content.match(/^---\n([\s\S]*?)\n---/);
+  const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   if (!match) return {};
   const fm = {};
-  const lines = match[1].split('\n');
+  const lines = match[1].split(/\r?\n/);
   let i = 0;
   while (i < lines.length) {
     const line = lines[i];
@@ -69,7 +69,7 @@ function parseFrontmatter(content) {
 }
 
 function getBodyText(content) {
-  const match = content.match(/^---\n[\s\S]*?\n---\n([\s\S]*)$/);
+  const match = content.match(/^---\r?\n[\s\S]*?\r?\n---\r?\n([\s\S]*)$/);
   return match ? match[1].trim() : content.trim();
 }
 
